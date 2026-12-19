@@ -1,0 +1,48 @@
+SignalDesk final verification — 19 December 2026
+
+
+> signaldesk@1.0.0 test
+> node --test server/test/*.test.js
+
+✔ health and empty incident list (17.232969ms)
+✔ creates an incident and retrieves it with initial history (9.450743ms)
+✔ rejects invalid title, severity and missing fields (11.048206ms)
+✔ rejects malformed JSON, invalid IDs, missing incidents and unknown routes (5.141812ms)
+✔ edits fields, records history, and rejects stale version (4.58492ms)
+✔ allows valid workflow transitions and prevents invalid transitions (8.397797ms)
+✔ adds notes and rejects empty notes or missing versions (4.346938ms)
+✔ deletes only resolved incidents with current version (7.31825ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.294076
+
+> signaldesk@1.0.0 test:mongo
+> node --test server/test/mongo.integration.js
+
+✔ MongoDB lifecycle: persist, update, concurrent conflict, reopen, delete (89.184322ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.256513
+
+> signaldesk@1.0.0 test:e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/workflow.spec.js:3:1 › dashboard, create, edit, note, resolve, filter and delete (1.1s)
+  ✓  2 e2e/workflow.spec.js:67:1 › search and responsive navigation (453ms)
+
+  2 passed (2.4s)
+
+Production build: successful (Vite).
