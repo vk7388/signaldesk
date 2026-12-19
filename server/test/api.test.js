@@ -120,3 +120,86 @@ test("deletes only resolved incidents with current version", async () => {
   await api.delete(url + "?version=1").expect(204);
   await api.get(url).expect(404);
 });
+
+test("rejects malformed status payloads and missing or unsafe versions", async () => {
+  const item = await create();
+  const url = "/api/incidents/" + item._id;
+  for (const body of [
+    [],
+    { version: 0 },
+    { status: "Unknown", version: 0, note: "Valid note" },
+    { status: "Investigating", version: 0 },
+    { status: "Investigating", note: "Valid note", version: -1 },
+    {
+      status: "Investigating",
+      note: "Valid note",
+      version: Number.MAX_SAFE_INTEGER + 1,
+    },
+  ]) {
+    await api
+      .patch(url + "/status")
+      .send(body)
+      .expect(400);
+  }
+  const current = (await api.get(url).expect(200)).body;
+  assert.equal(current.version, 0);
+  assert.equal(current.events.length, 1);
+});
+
+test("rejects invalid edit fields and versions without changing the incident", async () => {
+  const item = await create();
+  const url = "/api/incidents/" + item._id;
+  for (const body of [
+    payload,
+    { ...payload, version: -1 },
+    { ...payload, version: 0, owner: "x".repeat(51) },
+    { ...payload, version: 0, severity: "urgent" },
+  ]) {
+    await api.put(url).send(body).expect(400);
+  }
+  const current = (await api.get(url).expect(200)).body;
+  assert.equal(current.version, 0);
+  assert.equal(current.owner, payload.owner);
+  assert.equal(current.events.length, 1);
+});
+
+test("rejects ambiguous and invalid delete query versions", async () => {
+  const item = await create();
+  const url = "/api/incidents/" + item._id;
+  await api
+    .patch(url + "/status")
+    .send({
+      status: "Resolved",
+      note: "Service restored",
+      version: 0,
+    })
+    .expect(200);
+  for (const query of [
+    "",
+    "?version=",
+    "?version=-1",
+    "?version=abc",
+    "?version=%20",
+    "?version=0x1",
+    "?version=1&version=1",
+    "?version=9007199254740992",
+  ]) {
+    await api.delete(url + query).expect(400);
+  }
+  await api.get(url).expect(200);
+  await api.delete(url + "?version=1").expect(204);
+});
+
+test("competing edits accept one current version and preserve one new event", async () => {
+  const item = await create();
+  const url = "/api/incidents/" + item._id;
+  const results = await Promise.all([
+    api.put(url).send({ ...payload, owner: "Maya", version: 0 }),
+    api.put(url).send({ ...payload, owner: "Neel", version: 0 }),
+  ]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const current = (await api.get(url).expect(200)).body;
+  assert.equal(current.version, 1);
+  assert.equal(current.events.length, 2);
+  assert.equal(current.owner, results.find((r) => r.status === 200).body.owner);
+});
