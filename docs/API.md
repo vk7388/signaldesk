@@ -36,7 +36,7 @@ Use the returned `_id` for further requests. `status`, `version`, `resolvedAt` a
 
 ## Edit
 
-PUT `/incidents/:id` returns 200. Send the complete editable fields above and the current `version` returned by the server. The server appends an edited event.
+PUT `/incidents/:id` returns 200. Send the complete editable fields above and the current `version` returned by the server. The server appends an edited event. Versions are nonnegative safe integers. Severity values are case-sensitive.
 
 ## Transition
 
@@ -65,7 +65,7 @@ POST `/incidents/:id/notes` returns 200:
 
 ## Delete
 
-DELETE `/incidents/:id?version=2` returns 204 when the incident is resolved and the recorded version matches. Use the actual latest version, not the example number.
+DELETE `/incidents/:id?version=2` returns 204 when the incident is resolved and the recorded version matches. Use the actual latest version, not the example number. The query value must contain decimal digits only, represent a nonnegative safe integer, and appear only once.
 
 ## Errors
 
@@ -73,7 +73,7 @@ DELETE `/incidents/:id?version=2` returns 204 when the incident is resolved and 
 {"error":"Incident changed. Refresh and try again."}
 ```
 
-400 = invalid input/identifier; 404 = not found; 409 = transition or version conflict; 413 = body too large; 500 = unexpected error. Refresh the incident before retrying a conflict.
+400 = invalid input/identifier; 404 = not found; 409 = prohibited transition or stale version (unknown/missing status is 400); 413 = body too large; 500 = unexpected error. Refresh the incident before retrying a conflict.
 
 ## Why atomic updates?
 

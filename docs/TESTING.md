@@ -48,4 +48,17 @@ Follow README setup. Run npm test and npm run test:mongo after MongoDB starts. R
 
 ## Remaining limitations
 
-No authentication, authorization, organization isolation or public deployment. The data set is intentionally small, list filtering is client-side, timestamps use browser locale and activity events are embedded rather than stored in a separate append-only audit collection. The GitHub Actions workflow is configured but has not yet executed on GitHub because the repository is not published. Code0 activities are not verified until the candidate performs them in the actual extension.
+No authentication, authorization, organization isolation or public deployment. The data set is intentionally small, list filtering is client-side, timestamps use browser locale and activity events are embedded rather than stored in a separate append-only audit collection. The public GitHub repository runs CI on pushes and pull requests. See the [Code0 activity log](CODE0.md) for the actual reviews and follow-up decisions.
+
+
+## Code0-informed follow-up — 19 December 2026
+
+After reviewing Code0 findings, the API now validates body shape, status values and safe-integer versions consistently and rejects ambiguous DELETE query parameters. Generic schema validation responses avoid exposing internal error details.
+
+| Verification | Follow-up result |
+|---|---|
+| npm test | **12 passed, 0 failed** (original 8 plus 4 regression cases) |
+| npm run build | **Passed** |
+| Real MongoDB / Playwright | Baseline results above; not rerun locally for this follow-up. CI is configured to run them again. |
+
+The new tests verify malformed status requests, invalid edit fields and versions, nondecimal/ambiguous DELETE versions, and competing edits with one success and one conflict. The concurrent edit test uses the memory repository; the original real MongoDB integration test is the separate database-level concurrency check. See [Code0 activity log](CODE0.md) and [current CI](https://github.com/vk7388/signaldesk/actions).
