@@ -1,0 +1,39 @@
+{
+  "name": "signaldesk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Incident triage and operational handoff workspace",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch server/src/index.js",
+    "dev:web": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "start": "node server/src/index.js",
+    "seed": "node server/src/seed.js",
+    "test": "node --test server/test/*.test.js",
+    "test:mongo": "node --test server/test/mongo.integration.js",
+    "test:e2e": "playwright test",
+    "format": "prettier --write client/src server e2e playwright.config.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.468.0",
+    "mongoose": "^8.13.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "prettier": "^3.10.3",
+    "supertest": "^7.1.1",
+    "vite": "^6.3.5"
+  }
+}
