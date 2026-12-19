@@ -187,11 +187,21 @@ npm run test:e2e         # browser tests against real test database
 
 The Mongo and browser tests use a randomly named isolated database and clean up on normal completion. Set `MONGODB_TEST_URI` to override the local test MongoDB server. Never use production credentials for testing.
 
-See [test evidence and known limitations](docs/TESTING.md) for actual execution results, debugging issues and scope decisions. Continuous integration is configured in GitHub Actions; its hosted execution will start after the repository is published.
+See [test evidence and known limitations](docs/TESTING.md) for actual execution results, debugging issues and scope decisions. The [GitHub Actions workflow](https://github.com/vk7388/signaldesk/actions) runs the API, MongoDB, production build and browser checks on pushes and pull requests.
 
 ## AI development experience
 
-The initial implementation and verification were assisted by ChatGPT. The mandatory **Code0 VS Code extension** was not available to run in this environment, so it would be inaccurate to claim Code0 development activities have already occurred. The project includes a [Code0 verification and activity worksheet](docs/CODE0.md) with four specific development activities, suggested prompts, independent checks and spaces for actual outcomes. Complete and replace this status with a factual record after performing the activities in VS Code.
+The initial implementation was assisted by ChatGPT. On 19 December 2026, four genuine development review activities were completed using the **Frigga Code0 VS Code extension** with the OpenRouter (Auto/free) provider. The Code0 outputs were checked against source files and existing tests; the follow-up changes and verification were ChatGPT-assisted.
+
+| Code0 activity | Contribution | Verified outcome |
+|---|---|---|
+| Architecture analysis | Traced React → Express → Mongoose/MongoDB workflows | Confirmed layer boundaries and identified the relevant components and files. |
+| API and error-handling review | Flagged body validation, duplicated version parsing and raw client errors | Centralized validation, rejected ambiguous DELETE versions and differentiated invalid input from workflow conflicts. |
+| Database integration review | Explained optimistic version locking and atomic field/history updates | Confirmed repository design and existing database race test; documented the limits of embedded history and indexing. |
+| Test coverage review | Identified negative input, version and concurrent edit gaps | Added four regression tests; all 12 API tests passed and production build succeeded. |
+
+See the [detailed Code0 activity log and evidence](docs/CODE0.md) for actual prompts, independently checked findings, decisions and limitations. The [testing log](docs/TESTING.md) distinguishes original full-suite results from the follow-up verification.
+
 
 ## Design decisions and limitations
 
