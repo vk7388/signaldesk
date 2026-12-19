@@ -6,6 +6,7 @@ import {
   HttpError,
   incidentInput,
   requireVersion,
+  requireQueryVersion,
   changeStatus,
   addNote,
 } from "./domain.js";
@@ -33,8 +34,7 @@ export function createApp(repository) {
     if (!incident) throw new HttpError(404, "Incident not found.");
     return incident;
   };
-  const update = async (req, fields, event) => {
-    const version = requireVersion(req.body);
+  const update = async (req, version, fields, event) => {
     const result = await repository.update(
       req.params.id,
       version,
@@ -66,7 +66,7 @@ export function createApp(repository) {
     await find(req.params.id);
     const fields = incidentInput(req.body);
     res.json(
-      await update(req, fields, {
+      await update(req, requireVersion(req.body), fields, {
         type: "edited",
         message: "Incident details updated",
         at: new Date(),
@@ -75,26 +75,21 @@ export function createApp(repository) {
   });
   router.patch("/incidents/:id/status", async (req, res) => {
     const incident = await find(req.params.id);
-    if (requireVersion(req.body) !== incident.version)
+    const version = requireVersion(req.body);
+    if (version !== incident.version)
       throw new HttpError(409, "Incident changed. Refresh and try again.");
     const { event, ...fields } = changeStatus(incident, req.body);
-    res.json(await update(req, fields, event));
+    res.json(await update(req, version, fields, event));
   });
   router.post("/incidents/:id/notes", async (req, res) => {
     await find(req.params.id);
-    res.json(await update(req, {}, addNote(req.body)));
+    res.json(
+      await update(req, requireVersion(req.body), {}, addNote(req.body)),
+    );
   });
   router.delete("/incidents/:id", async (req, res) => {
     const incident = await find(req.params.id);
-    const version = Number(req.query.version);
-    if (
-      !Number.isInteger(version) ||
-      version < 0 ||
-      req.query.version === "" ||
-      req.query.version === undefined
-    ) {
-      throw new HttpError(400, "A valid incident version is required.");
-    }
+    const version = requireQueryVersion(req.query.version);
     if (incident.status !== "Resolved")
       throw new HttpError(409, "Only resolved incidents can be deleted.");
     if (!(await repository.remove(req.params.id, version)))
@@ -121,7 +116,13 @@ export function createApp(repository) {
           ? "Unexpected server error."
           : err.type === "entity.parse.failed"
             ? "Malformed JSON."
-            : err.message,
+            : err instanceof HttpError
+              ? err.message
+              : err.name === "ValidationError"
+                ? "Incident data failed validation."
+                : status === 413
+                  ? "Request body is too large."
+                  : "Invalid request.",
     });
   });
   return app;
